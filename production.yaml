@@ -1,0 +1,19 @@
+name: http-on-file-change
+
+services:
+  http-on-file-change:
+    image: ghcr.io/rtainjapan/http-on-file-change:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      # Path of the watched file inside the container (WATCH_DIR is mounted at /data)
+      TARGET_FILE_PATH: /data/${TARGET_FILE_NAME:?TARGET_FILE_NAME is required}
+    volumes:
+      - type: bind
+        source: ${WATCH_DIR:?WATCH_DIR is required}
+        target: /data
+        read_only: true
+    extra_hosts:
+      # Docker Desktop provides this name already; this makes it work on Linux hosts too
+      - host.docker.internal:host-gateway
